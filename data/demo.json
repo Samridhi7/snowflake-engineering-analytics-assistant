@@ -1,0 +1,21 @@
+{
+  "pipelines": [
+    ["ORD", "Orders", "Commerce Data"],
+    ["INV", "Inventory", "Supply Chain Data"],
+    ["PAY", "Payments", "Finance Data"]
+  ],
+  "attempts": [
+    [101, "ORD", 1, "FAILED", false, "2026-12-01 09:01:00", 60],
+    [101, "ORD", 2, "SUCCESS", true, "2026-12-01 09:06:00", 120],
+    [102, "ORD", 1, "FAILED", true, "2026-12-02 09:01:00", 60],
+    [103, "ORD", 1, "SUCCESS", true, "2026-12-03 09:02:00", 120],
+    [104, "ORD", 1, "FAILED", false, "2026-12-04 09:01:00", 60],
+    [201, "INV", 1, "SUCCESS", true, "2026-12-01 10:01:00", 60],
+    [301, "PAY", 1, "FAILED", true, "2026-12-01 11:02:00", 120]
+  ],
+  "runbooks": [
+    ["orders", "ORD", "Orders Pipeline Runbook", "If Orders fails, first check whether the source file arrived in S3. If the file arrived, inspect the ingestion job logs and check the file header against the expected schema."],
+    ["inventory", "INV", "Inventory Pipeline Runbook", "If Inventory fails, first check the upstream inventory snapshot status. Once it is complete, check the run window before replaying the load."],
+    ["payments", "PAY", "Payments Pipeline Runbook", "If Payments fails, first check the status of the settlement feed. Then compare the batch ID in the job logs with the expected batch ID."]
+  ]
+}
